@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
+import { getProducts } from '../data'
 
 const CATEGORY_LABELS = {
   sarees: 'Sarees',
@@ -15,8 +16,6 @@ export default function Shop() {
   const { category } = useParams()
   const [searchParams] = useSearchParams()
   const searchQuery = searchParams.get('search') || ''
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
   const [sort, setSort] = useState('')
   const [activeCategory, setActiveCategory] = useState(category || '')
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -25,17 +24,11 @@ export default function Shop() {
     setActiveCategory(category || '')
   }, [category])
 
-  useEffect(() => {
-    setLoading(true)
-    const params = new URLSearchParams()
-    if (activeCategory) params.set('category', activeCategory)
-    if (searchQuery) params.set('search', searchQuery)
-    if (sort) params.set('sort', sort)
-    fetch(`/api/products?${params}`)
-      .then(r => r.json())
-      .then(d => { setProducts(d.products || []); setLoading(false) })
-      .catch(() => { setProducts([]); setLoading(false) })
-  }, [activeCategory, sort, searchQuery])
+  const products = useMemo(() =>
+    getProducts({ category: activeCategory, search: searchQuery, sort }),
+    [activeCategory, searchQuery, sort]
+  )
+  const loading = false
 
   const title = searchQuery
     ? `Search: "${searchQuery}"`

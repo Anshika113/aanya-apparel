@@ -2,7 +2,7 @@
 
 A premium Indian ethnic fashion e-commerce website built with React.js and FastAPI.
 
-![AANYA Banner](https://images.unsplash.com/photo-1641699862936-be9f49b1c38d?w=1200&h=400&fit=crop&q=80)
+## 🌐 Live Demo: https://aanya-apparel.pages.dev
 
 ## About
 

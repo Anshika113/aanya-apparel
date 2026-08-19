@@ -1,35 +1,32 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import ProductCard from '../components/ProductCard'
+import { getProduct } from '../data'
 
 export default function ProductDetail() {
   const { id } = useParams()
-  const [product, setProduct] = useState(null)
-  const [related, setRelated] = useState([])
+  const data = useMemo(() => getProduct(id), [id])
+  const [product, setProduct] = useState(data)
+  const [related, setRelated] = useState(data?.related || [])
   const [selectedImage, setSelectedImage] = useState(0)
-  const [selectedSize, setSelectedSize] = useState('')
-  const [selectedColor, setSelectedColor] = useState('')
+  const [selectedSize, setSelectedSize] = useState(data?.sizes?.[0] || '')
+  const [selectedColor, setSelectedColor] = useState(data?.colors?.[0] || '')
   const [qty, setQty] = useState(1)
-  const [loading, setLoading] = useState(true)
+  const loading = false
   const { addItem } = useCart()
   const imgRef = useRef(null)
 
   useEffect(() => {
-    setLoading(true)
-    fetch(`/api/products/${id}`)
-      .then(r => r.json())
-      .then(d => {
-        if (d.error) { setLoading(false); return }
-        setProduct(d)
-        setRelated(d.related || [])
-        setSelectedSize(d.sizes?.[0] || '')
-        setSelectedColor(d.colors?.[0] || '')
-        setSelectedImage(0)
-        setQty(1)
-        setLoading(false)
-      })
-      .catch(() => setLoading(false))
+    const d = getProduct(id)
+    if (d) {
+      setProduct(d)
+      setRelated(d.related || [])
+      setSelectedSize(d.sizes?.[0] || '')
+      setSelectedColor(d.colors?.[0] || '')
+      setSelectedImage(0)
+      setQty(1)
+    }
   }, [id])
 
   const handleImageMouseMove = (e) => {

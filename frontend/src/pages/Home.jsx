@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Hero from '../components/Hero'
 import ProductCard from '../components/ProductCard'
+import { CATEGORIES, TESTIMONIALS, getFeatured, getNewArrivals } from '../data'
 
 function RevealSection({ children, className = '' }) {
   const ref = useRef(null)
@@ -20,17 +21,10 @@ function RevealSection({ children, className = '' }) {
 }
 
 export default function Home() {
-  const [categories, setCategories] = useState([])
-  const [featured, setFeatured] = useState([])
-  const [newArrivals, setNewArrivals] = useState([])
-  const [testimonials, setTestimonials] = useState([])
-
-  useEffect(() => {
-    fetch('/api/categories').then(r => r.json()).then(d => setCategories(d.categories || [])).catch(() => {})
-    fetch('/api/featured').then(r => r.json()).then(d => setFeatured(d.products || [])).catch(() => {})
-    fetch('/api/new-arrivals').then(r => r.json()).then(d => setNewArrivals(d.products || [])).catch(() => {})
-    fetch('/api/testimonials').then(r => r.json()).then(d => setTestimonials(d.testimonials || [])).catch(() => {})
-  }, [])
+  const categories = CATEGORIES
+  const featured = getFeatured()
+  const newArrivals = getNewArrivals()
+  const testimonials = TESTIMONIALS
 
   const marqueeItems = ['Handcrafted with Love', 'Made in India', 'Premium Fabrics', 'Artisan Collections', 'Sustainable Fashion', 'Free Alterations', 'COD Available', 'Easy Returns']
 
